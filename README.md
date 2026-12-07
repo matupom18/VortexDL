@@ -1,25 +1,91 @@
 # VortexDL
 
-A trimmed version of NexusAutoDL. It has one mode, `--vortex --keep-windows`: click Vortex's **Download manually** button, then the Nexus page's **Slow download** button, then move on to the next mod.
+คลิกดาวน์โหลด mod ใน **Vortex collection** ให้อัตโนมัติ สำหรับบัญชี Nexus Mods แบบฟรี (ไม่มี Premium)
 
+ตอนติดตั้ง collection โดยไม่มี Premium Vortex จะให้กดดาวน์โหลดทีละ mod ซึ่งอาจมีหลายร้อยตัว VortexDL จะดูหน้าจอและวนทำให้:
+
+1. กด **Download manually** ในหน้าต่าง *Download mod* ของ Vortex
+2. รอให้หน้า mod เปิดในเบราว์เซอร์ เลื่อนหน้าลง แล้วกด **Slow download**
+3. รอให้ Vortex ขึ้น mod ถัดไป แล้วเริ่มข้อ 1 ใหม่
+
+VortexDL เป็นเวอร์ชันตัดเหลือแต่ส่วนที่ใช้ของ [NexusAutoDL](../NexusAutoDL) (`python main.py --vortex --keep-windows`) ใช้ได้เฉพาะ **Windows**
+
+## ติดตั้ง
+
+ต้องมี Python 3.10 ขึ้นไป
+
+```powershell
+cd C:\DEV\VortexDL
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
 ```
-python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python main.py --vortex --keep-windows
+
+## ใช้งาน
+
+1. เปิด Vortex แล้วเริ่มติดตั้ง collection (กด **Add to Vortex** บนเว็บ Nexus หรือกด Install ใน Vortex)
+2. เปิดเบราว์เซอร์ (Chrome, Edge หรือ Firefox) ที่ล็อกอิน Nexus Mods ไว้
+3. รัน:
+
+```powershell
+.venv\Scripts\activate
+python main.py --split
 ```
 
-To put the browser on the left and Vortex on the right first (on monitor 2 if you have two, else the primary), add `--split`; `--browser chrome|firefox|edge` also launches that browser if it isn't open:
+`--split` จัดหน้าต่างให้ก่อนเริ่มสแกน คือเบราว์เซอร์อยู่ครึ่งซ้าย Vortex อยู่ครึ่งขวา (Vortex กว้างขั้นต่ำราว 1026 px) ถ้ามีสองจอจะจัดบนจอ 2 ไม่อย่างนั้นใช้จอหลัก หน้าต่างชิดกันพอดีและไม่ทับ taskbar
 
-```
-.venv\Scripts\python main.py --vortex --keep-windows --split --browser chrome
-```
+กด **Ctrl+C** เพื่อหยุด โปรแกรมจะแสดงจำนวนครั้งที่คลิกไป log ทั้งหมดอยู่ใน `vortexdl.log`
 
-Keep Vortex and the browser visible (not minimized). Press Ctrl+C to stop. Logs go to `vortexdl.log`.
+ระหว่างรัน:
+- ห้ามย่อ (minimize) Vortex หรือเบราว์เซอร์ และอย่าให้หน้าต่างอื่นมาบัง
+- โปรแกรมขยับเมาส์ไปคลิกแล้วคืนเมาส์กลับที่เดิม จึงไม่ควรใช้เครื่องทำอย่างอื่นไปด้วย
+- จอและเครื่องจะไม่ sleep จนกว่าโปรแกรมจะหยุด
 
-| Module | Job |
+### ตัวเลือก
+
+| ตัวเลือก | ค่าเริ่มต้น | ทำอะไร |
+|---|---|---|
+| `--split` | ปิด | จัดหน้าต่าง: เบราว์เซอร์ซ้าย Vortex ขวา (บนจอ 2 ถ้ามี) |
+| `--browser chrome\|edge\|firefox` | – | ใช้กับ `--split`: ถ้ายังไม่ได้เปิดเบราว์เซอร์นี้ จะเปิดให้ |
+| `--click-delay` | `2.0` | วินาทีที่พักระหว่างแต่ละรอบสแกน |
+| `--min-matches` | `8` | จำนวน SIFT match ขั้นต่ำที่นับว่าเจอปุ่ม Vortex |
+| `--ratio` | `0.75` | ค่า Lowe ratio test ยิ่งต่ำยิ่งเข้มงวด |
+| `--verbose` | ปิด | แสดง log ระดับ debug |
+| `--vortex`, `--keep-windows` | – | รับไว้ให้ใช้คำสั่งเดิมของ NexusAutoDL ได้ ใส่หรือไม่ใส่ก็ทำงานเหมือนกัน |
+
+## ทำงานยังไง
+
+แต่ละรอบ (ทุก `--click-delay` วินาที) โปรแกรมจับภาพทุกจอแล้วทำตามสถานะ:
+
+- **รอ Vortex:** หาปุ่ม Download manually ในหน้าต่าง Vortex เจอแล้วคลิก แล้วจำหน้าตาการ์ด mod ในหน้าต่าง Download mod ไว้
+- **รอเว็บ:** หาปุ่ม Slow download ในหน้าต่างเบราว์เซอร์ ถ้าไม่เจอจะเลื่อนหน้าลงราว 400 px แล้วลองใหม่ ถ้าไม่เจอครบ 5 ครั้งจะกลับไปเช็ก Vortex
+- **กันแท็บซ้ำ:** Vortex แสดง mod เดิมค้างไว้จนกว่าไฟล์จะเริ่มโหลด ถ้ากด Download manually ซ้ำตอนนั้นจะได้แท็บซ้ำ โปรแกรมจึงรอให้การ์ด mod เปลี่ยนก่อน ถ้ารอครบ 30 วินาทีแล้วยังเป็น mod เดิมจึงกดซ้ำ
+
+การหาปุ่มมีสองขั้น: ใช้ SIFT หาว่าปุ่มน่าจะอยู่แถวไหน แล้วใช้ template matching หลายสเกลหาตำแหน่งจริง (ค้นหยาบบนภาพย่อก่อน แล้วค้นละเอียดเฉพาะรอบจุดที่เจอ) ถ้าคะแนนต่ำกว่า 0.8 จะไม่คลิก เพราะเสี่ยงคลิกพลาด หาปุ่ม Vortex ใช้เวลาราว 0.15 วินาทีต่อรอบ
+
+## โครงสร้าง
+
+| ไฟล์ | หน้าที่ |
 |---|---|
-| `scanner.py` | The loop: Vortex → website → Vortex. Waits up to 30 s for the next mod so it doesn't open duplicate tabs |
-| `detector.py` | `Detector.find(img, "vortex" \| "website", region)`: SIFT + multi-scale template matching |
-| `desktop.py` | Screenshot of every monitor, the Vortex window rect, clicking, keep-awake (Win32 via ctypes) |
-| `main.py` | CLI |
+| `main.py` | CLI ตั้งค่า log และเริ่มสแกน |
+| `scanner.py` | ลูป Vortex → เว็บ → Vortex การลองใหม่ และการกันแท็บซ้ำ |
+| `detector.py` | `Detector.find(img, "vortex" \| "website", region)` ใช้ SIFT + template matching |
+| `desktop.py` | จับภาพหน้าจอ หาหน้าต่าง คลิก เลื่อนหน้า จัดหน้าต่าง กันเครื่อง sleep (เรียก Win32 ผ่าน ctypes) |
+| `assets/` | ภาพปุ่มต้นแบบ ได้แก่ Vortex (ปกติ / focus / hover) และปุ่ม Slow download |
+| `tests/` | เทสต์การหาปุ่มบนภาพหน้าจอจริง และลำดับการทำงานของ scanner (ใช้หน้าจอปลอม) |
 
-Tests: `python -m pytest`
+`Scanner` รับหน้าจอ (`Screen`) กับตัวหาปุ่ม (`Finder`) เข้ามาจากภายนอก เทสต์จึงใส่ของปลอมแทนได้โดยไม่ต้องมีจอหรือ Vortex จริง
+
+## เทสต์
+
+```powershell
+.venv\Scripts\python -m pytest
+```
+
+## แก้ปัญหา
+
+| อาการ | ลองทำ |
+|---|---|
+| `Searching for Vortex download button...` ค้างตลอด | ดูว่าหน้าต่าง *Download mod* ขึ้นอยู่และไม่ถูกบัง ถ้า Vortex เปลี่ยนหน้าตาปุ่ม ให้แคปภาพปุ่มใหม่มาแทนไฟล์ใน `assets/` |
+| หาปุ่มเว็บไม่เจอครบ 5 ครั้ง | หน้า mod อาจมีป๊อปอัปมาบัง (เช่น Requirements) ให้ปิดเอง หรือส่งภาพหน้าจอมาเพื่อเพิ่มการรองรับ |
+| คลิกผิดตำแหน่งบนจอที่ตั้งสเกล (DPI) ต่างกัน | ตั้ง Display scale ของทุกจอให้เท่ากัน |
+| `Could not move cursor` | จอล็อกอยู่หรือมีหน้าต่าง UAC ขึ้นมา เมื่อปลดล็อกแล้วโปรแกรมจะทำต่อเอง |

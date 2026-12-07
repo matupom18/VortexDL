@@ -25,6 +25,8 @@ log = logging.getLogger(__name__)
 
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
+MOUSEEVENTF_WHEEL = 0x0800
+WHEEL_DELTA = 120
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
 ES_DISPLAY_REQUIRED = 0x00000002
@@ -80,6 +82,38 @@ class Desktop:
         self._user32.SetCursorPos(before.x, before.y)
         return True
 
+    def browser_window(self) -> Optional[Rect]:
+        """The browser window's rect in image pixels, or None."""
+        hwnd = _find_browser(self._user32, list(BROWSER_TITLES))
+        if not hwnd:
+            return None
+        r = wt.RECT()
+        self._user32.GetWindowRect(hwnd, ctypes.byref(r))
+        return Rect(r.left - self.left, r.top - self.top, r.right - self.left, r.bottom - self.top)
+
+    def scroll_browser(self, notches: int = 4) -> bool:
+        """Scroll the browser page down a little (about 400 px, under one
+        screen so the button can't be skipped). False if no browser window.
+
+        In a half-width window the Nexus "Slow download" button sits below
+        the fold, so it has to be scrolled into view.
+        """
+        hwnd = _find_browser(self._user32, list(BROWSER_TITLES))
+        if not hwnd:
+            return False
+        r = wt.RECT()
+        self._user32.GetWindowRect(hwnd, ctypes.byref(r))
+        before = wt.POINT()
+        self._user32.GetCursorPos(ctypes.byref(before))
+        # page area: middle of the window, below tabs/toolbar
+        if not self._user32.SetCursorPos((r.left + r.right) // 2, r.top + (r.bottom - r.top) * 2 // 3):
+            return False
+        self._user32.mouse_event(MOUSEEVENTF_WHEEL, 0, 0, ctypes.c_uint32(-WHEEL_DELTA * notches & 0xFFFFFFFF).value, 0)
+        time.sleep(0.3)
+        self._user32.SetCursorPos(before.x, before.y)
+        log.info("Scrolled the browser down")
+        return True
+
 
 SW_RESTORE = 9
 BROWSER_TITLES = {  # title suffix that identifies each browser's window
@@ -91,12 +125,13 @@ BROWSER_COMMANDS = {"chrome": "chrome", "firefox": "firefox", "edge": "msedge"}
 
 
 def _find_browser(user32, names: list[str]) -> int:
-    """Handle of the first visible window whose title ends with a browser name."""
+    """Handle of the frontmost visible, non-minimized window whose title ends
+    with a browser name (EnumWindows walks top-to-bottom in z-order)."""
     found: list[int] = []
     proto = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 
     def check(hwnd, _):
-        if user32.IsWindowVisible(hwnd):
+        if user32.IsWindowVisible(hwnd) and not user32.IsIconic(hwnd):
             buf = ctypes.create_unicode_buffer(512)
             user32.GetWindowTextW(hwnd, buf, 512)
             if any(buf.value.endswith(BROWSER_TITLES[n]) for n in names):

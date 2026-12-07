@@ -43,6 +43,7 @@ class FakeScreen:
     def __init__(self) -> None:
         self.img = np.zeros((600, 800, 3), np.uint8)
         self.clicks: list[tuple[int, int]] = []
+        self.scrolls = 0
 
     def capture(self):
         return self.img.copy()
@@ -52,6 +53,13 @@ class FakeScreen:
 
     def screen_x(self, x):
         return x
+
+    def browser_window(self):
+        return None
+
+    def scroll_browser(self):
+        self.scrolls += 1
+        return True
 
     def click(self, x, y):
         self.clicks.append((x, y))
@@ -103,12 +111,13 @@ def test_retries_same_mod_after_timeout():
     assert s.clicks == 3
 
 
-def test_missing_website_button_returns_to_vortex():
-    _, finder, _, s = make()
+def test_missing_website_button_scrolls_then_returns_to_vortex():
+    screen, finder, _, s = make()
     finder.visible = {"vortex"}
     s.step()
     for _ in range(WEB_RETRY_LIMIT):
         s.step()
         assert s.state == "website"
+    assert screen.scrolls == WEB_RETRY_LIMIT
     s.step()
     assert s.state == "vortex"

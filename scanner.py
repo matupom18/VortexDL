@@ -15,7 +15,8 @@ from detector import Hit, Rect
 
 log = logging.getLogger(__name__)
 
-WEB_RETRY_LIMIT = 3  # website passes without a button before rechecking Vortex
+WEB_RETRY_LIMIT = 5  # website passes without a button before rechecking Vortex
+# (each miss scrolls the page down; a half-width page hides the button below the fold)
 # Vortex keeps showing the same mod until its download starts; clicking
 # "Download manually" again before then opens a duplicate browser tab.
 ADVANCE_TIMEOUT = 30.0  # seconds to wait for the next mod before retrying
@@ -30,6 +31,8 @@ class Screen(Protocol):
     def vortex_window(self) -> Optional[Rect]: ...
     def screen_x(self, img_x: int) -> int: ...
     def click(self, x: int, y: int) -> bool: ...
+    def scroll_browser(self) -> bool: ...
+    def browser_window(self) -> Optional[Rect]: ...
 
 
 class Finder(Protocol):
@@ -130,7 +133,8 @@ class Scanner:
             self.state = "website"
 
     def _website(self, img: np.ndarray) -> None:
-        hit = self._finder.find(img, "website")
+        # only inside the browser (much less to search); whole screen if unknown
+        hit = self._finder.find(img, "website", self._screen.browser_window())
         if hit is not None:
             self._status("Clicking website download button")
             if not self._click(hit):
@@ -148,4 +152,5 @@ class Scanner:
             self.state = "vortex"
             return
         self._web_misses += 1
+        self._screen.scroll_browser()
         self._status(f"Searching for website download button ({self._web_misses}/{WEB_RETRY_LIMIT})")
