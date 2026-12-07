@@ -27,6 +27,9 @@ TEMPLATES: dict[str, list[str]] = {
         "VortexDownloadButtonNewHover.png",
     ],
     "website": ["WebsiteDownloadButtonNew.png"],
+    # Nexus page text "Your download is starting": the download is already
+    # under way (no Slow download button left to click)
+    "starting": ["DownloadStarting.png"],
 }
 WEBSITE_MIN_MATCHES = 6
 
@@ -62,7 +65,8 @@ class Detector:
         self._sift = cv2.SIFT_create()
         self._matcher = cv2.BFMatcher(cv2.NORM_L2, crossCheck=False)
         self._ratio = ratio
-        self._min_matches = {"vortex": min_matches, "website": WEBSITE_MIN_MATCHES}
+        self._min_matches = {"vortex": min_matches, "website": WEBSITE_MIN_MATCHES,
+                             "starting": WEBSITE_MIN_MATCHES}
         self._templates = {
             button: [self._load(assets_dir / name) for name in names]
             for button, names in TEMPLATES.items()

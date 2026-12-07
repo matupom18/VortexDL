@@ -28,6 +28,9 @@ def detector() -> Detector:
         ("nexus_slow_download_page.png", "website", (211, 369)),
         ("vortex_download_mod_dialog.png", "website", None),
         ("nexus_slow_download_page.png", "vortex", None),
+        ("download_starting.png", "starting", (304, 41)),
+        ("nexus_slow_download_page.png", "starting", None),
+        ("vortex_download_mod_dialog.png", "starting", None),
     ],
 )
 def test_detector_on_real_screenshots(detector, image, button, point):
@@ -121,3 +124,15 @@ def test_missing_website_button_scrolls_then_returns_to_vortex():
     assert screen.scrolls == WEB_RETRY_LIMIT
     s.step()
     assert s.state == "vortex"
+
+
+def test_download_already_starting_returns_to_vortex_without_scrolling():
+    screen, finder, _, s = make()
+    finder.visible = {"vortex"}
+    s.step()
+    finder.visible = {"vortex", "starting"}
+    s.step()
+    assert s.state == "vortex" and screen.scrolls == 0 and s.clicks == 1
+    # and the duplicate-tab guard is on: same mod showing -> no new click
+    s.step()
+    assert s.clicks == 1

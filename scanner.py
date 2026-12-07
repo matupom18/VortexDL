@@ -132,18 +132,30 @@ class Scanner:
             self._clicked_sig = sig
             self.state = "website"
 
+    def _download_started(self) -> None:
+        """The mod's download is under way: wait for Vortex's next mod."""
+        self._web_misses = 0
+        if self._clicked_sig is not None:
+            self._advance_guard = (self._clicked_sig, self._clock())
+        self.state = "vortex"
+
     def _website(self, img: np.ndarray) -> None:
         # only inside the browser (much less to search); whole screen if unknown
-        hit = self._finder.find(img, "website", self._screen.browser_window())
+        browser = self._screen.browser_window()
+        hit = self._finder.find(img, "website", browser)
         if hit is not None:
             self._status("Clicking website download button")
             if not self._click(hit):
                 return
-            self._web_misses = 0
-            if self._clicked_sig is not None:
-                self._advance_guard = (self._clicked_sig, self._clock())
-            self.state = "vortex"
+            self._download_started()
             self._sleep(self._click_delay)  # let the download start
+            return
+
+        # The page may already say "Your download is starting" (e.g. this
+        # click went through on an earlier pass): done, don't scroll or retry.
+        if self._finder.find(img, "starting", browser) is not None:
+            self._status("Download already starting, back to Vortex")
+            self._download_started()
             return
 
         if self._web_misses >= WEB_RETRY_LIMIT:
