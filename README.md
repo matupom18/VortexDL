@@ -1,18 +1,18 @@
 # VortexDL
 
-คลิกดาวน์โหลด mod ใน **Vortex collection** ให้อัตโนมัติ สำหรับบัญชี Nexus Mods แบบฟรี (ไม่มี Premium)
+VortexDL clicks through the mod downloads of a **Vortex collection** for you, on a free (non-Premium) Nexus Mods account.
 
-ตอนติดตั้ง collection โดยไม่มี Premium Vortex จะให้กดดาวน์โหลดทีละ mod ซึ่งอาจมีหลายร้อยตัว VortexDL จะดูหน้าจอและวนทำให้:
+Without Premium, Vortex makes you start every mod's download by hand, and a collection can have hundreds of mods. VortexDL watches the screen and repeats:
 
-1. กด **Download manually** ในหน้าต่าง *Download mod* ของ Vortex
-2. รอให้หน้า mod เปิดในเบราว์เซอร์ เลื่อนหน้าลง แล้วกด **Slow download**
-3. รอให้ Vortex ขึ้น mod ถัดไป แล้วเริ่มข้อ 1 ใหม่
+1. Click **Download manually** in Vortex's *Download mod* dialog.
+2. Wait for the mod page to open in the browser, scroll down, and click **Slow download**. If the page already says **Your download is starting**, skip the click.
+3. Wait for Vortex to show the next mod, then go back to step 1.
 
-VortexDL เป็นเวอร์ชันตัดเหลือแต่ส่วนที่ใช้ของ [NexusAutoDL](../NexusAutoDL) (`python main.py --vortex --keep-windows`) ใช้ได้เฉพาะ **Windows**
+VortexDL is a trimmed-down [NexusAutoDL](../NexusAutoDL), keeping only what `python main.py --vortex --keep-windows` used. It runs on **Windows** only.
 
-## ติดตั้ง
+## Install
 
-ต้องมี Python 3.10 ขึ้นไป
+You need Python 3.10 or newer.
 
 ```powershell
 cd C:\DEV\VortexDL
@@ -20,72 +20,82 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 ```
 
-## ใช้งาน
+## Usage
 
-1. เปิด Vortex แล้วเริ่มติดตั้ง collection (กด **Add to Vortex** บนเว็บ Nexus หรือกด Install ใน Vortex)
-2. เปิดเบราว์เซอร์ (Chrome, Edge หรือ Firefox) ที่ล็อกอิน Nexus Mods ไว้
-3. รัน:
+1. Open Vortex and start installing a collection: click **Add to Vortex** on the Nexus site, or **Install** in Vortex.
+2. Open a browser (Chrome, Edge or Firefox) that is signed in to Nexus Mods.
+3. Run:
 
 ```powershell
 .venv\Scripts\activate
 python main.py --split
 ```
 
-`--split` จัดหน้าต่างให้ก่อนเริ่มสแกน คือเบราว์เซอร์อยู่ครึ่งซ้าย Vortex อยู่ครึ่งขวา (Vortex กว้างขั้นต่ำราว 1026 px) ถ้ามีสองจอจะจัดบนจอ 2 ไม่อย่างนั้นใช้จอหลัก หน้าต่างชิดกันพอดีและไม่ทับ taskbar
+`--split` arranges the windows before scanning starts:
+- The browser goes on the left half of the screen and Vortex on the right half.
+- Vortex won't go narrower than about 1026 px; the browser gets whatever width is left.
+- With two monitors the windows go on monitor 2, otherwise on the primary monitor.
+- The windows meet exactly and stay clear of the taskbar.
 
-กด **Ctrl+C** เพื่อหยุด โปรแกรมจะแสดงจำนวนครั้งที่คลิกไป log ทั้งหมดอยู่ใน `vortexdl.log`
+Press **Ctrl+C** to stop. VortexDL prints how many clicks it made; the full log is in `vortexdl.log`.
 
-ระหว่างรัน:
-- ห้ามย่อ (minimize) Vortex หรือเบราว์เซอร์ และอย่าให้หน้าต่างอื่นมาบัง
-- โปรแกรมขยับเมาส์ไปคลิกแล้วคืนเมาส์กลับที่เดิม จึงไม่ควรใช้เครื่องทำอย่างอื่นไปด้วย
-- จอและเครื่องจะไม่ sleep จนกว่าโปรแกรมจะหยุด
+While it runs:
+- Don't minimize Vortex or the browser, and don't cover them with other windows.
+- VortexDL moves the mouse to click and then puts it back, so don't use the PC for anything else.
+- The display and PC won't go to sleep until VortexDL stops.
 
-### ตัวเลือก
+### Options
 
-| ตัวเลือก | ค่าเริ่มต้น | ทำอะไร |
+| Option | Default | What it does |
 |---|---|---|
-| `--split` | ปิด | จัดหน้าต่าง: เบราว์เซอร์ซ้าย Vortex ขวา (บนจอ 2 ถ้ามี) |
-| `--browser chrome\|edge\|firefox` | – | ใช้กับ `--split`: ถ้ายังไม่ได้เปิดเบราว์เซอร์นี้ จะเปิดให้ |
-| `--click-delay` | `2.0` | วินาทีที่พักระหว่างแต่ละรอบสแกน |
-| `--min-matches` | `8` | จำนวน SIFT match ขั้นต่ำที่นับว่าเจอปุ่ม Vortex |
-| `--ratio` | `0.75` | ค่า Lowe ratio test ยิ่งต่ำยิ่งเข้มงวด |
-| `--verbose` | ปิด | แสดง log ระดับ debug |
-| `--vortex`, `--keep-windows` | – | รับไว้ให้ใช้คำสั่งเดิมของ NexusAutoDL ได้ ใส่หรือไม่ใส่ก็ทำงานเหมือนกัน |
+| `--split` | off | Arrange windows: browser left, Vortex right (on monitor 2 if there is one) |
+| `--browser chrome\|edge\|firefox` | – | With `--split`: launch this browser if it isn't open |
+| `--click-delay` | `2.0` | Seconds to wait between scan passes |
+| `--min-matches` | `8` | Minimum SIFT matches that count as finding the Vortex button |
+| `--ratio` | `0.75` | Lowe ratio test threshold (lower is stricter) |
+| `--verbose` | off | Debug logging |
+| `--vortex`, `--keep-windows` | – | Accepted so the old NexusAutoDL command still works; they change nothing |
 
-## ทำงานยังไง
+## How it works
 
-แต่ละรอบ (ทุก `--click-delay` วินาที) โปรแกรมจับภาพทุกจอแล้วทำตามสถานะ:
+On every pass (each `--click-delay` seconds) VortexDL takes one screenshot of all monitors and acts on its current state:
 
-- **รอ Vortex:** หาปุ่ม Download manually ในหน้าต่าง Vortex เจอแล้วคลิก แล้วจำหน้าตาการ์ด mod ในหน้าต่าง Download mod ไว้
-- **รอเว็บ:** หาปุ่ม Slow download ในหน้าต่างเบราว์เซอร์ ถ้าไม่เจอจะเลื่อนหน้าลงราว 400 px แล้วลองใหม่ ถ้าไม่เจอครบ 5 ครั้งจะกลับไปเช็ก Vortex
-- **กันแท็บซ้ำ:** Vortex แสดง mod เดิมค้างไว้จนกว่าไฟล์จะเริ่มโหลด ถ้ากด Download manually ซ้ำตอนนั้นจะได้แท็บซ้ำ โปรแกรมจึงรอให้การ์ด mod เปลี่ยนก่อน ถ้ารอครบ 30 วินาทีแล้วยังเป็น mod เดิมจึงกดซ้ำ
+- **Waiting for Vortex:** finds the Download manually button inside the Vortex window and clicks it. It also remembers what the mod card in the *Download mod* dialog looks like.
+- **Waiting for the website:** searches the browser window for the Slow download button and clicks it.
+  - If the page says *Your download is starting*, the download is already under way, so it goes straight back to Vortex.
+  - If neither is found, it scrolls the page down about 400 px and tries again. After 5 misses it goes back to checking Vortex.
+- **Duplicate-tab guard:** Vortex keeps showing the same mod until that mod's download actually starts. Clicking Download manually again during that time would open a second tab. VortexDL therefore waits for the mod card to change. If it is still the same mod after 30 seconds, VortexDL clicks again.
 
-การหาปุ่มมีสองขั้น: ใช้ SIFT หาว่าปุ่มน่าจะอยู่แถวไหน แล้วใช้ template matching หลายสเกลหาตำแหน่งจริง (ค้นหยาบบนภาพย่อก่อน แล้วค้นละเอียดเฉพาะรอบจุดที่เจอ) ถ้าคะแนนต่ำกว่า 0.8 จะไม่คลิก เพราะเสี่ยงคลิกพลาด หาปุ่ม Vortex ใช้เวลาราว 0.15 วินาทีต่อรอบ
+Finding a button takes two steps:
+1. SIFT feature matching finds roughly where the button is.
+2. Multi-scale template matching pins its exact position: a coarse pass on a half-size image, then a fine pass at full size around that spot.
 
-## โครงสร้าง
+If the template-matching score is below 0.8, VortexDL doesn't click, because a click there could miss the button. Finding the Vortex button takes about 0.15 s per pass.
 
-| ไฟล์ | หน้าที่ |
+## Layout
+
+| File | Job |
 |---|---|
-| `main.py` | CLI ตั้งค่า log และเริ่มสแกน |
-| `scanner.py` | ลูป Vortex → เว็บ → Vortex การลองใหม่ และการกันแท็บซ้ำ |
-| `detector.py` | `Detector.find(img, "vortex" \| "website", region)` ใช้ SIFT + template matching |
-| `desktop.py` | จับภาพหน้าจอ หาหน้าต่าง คลิก เลื่อนหน้า จัดหน้าต่าง กันเครื่อง sleep (เรียก Win32 ผ่าน ctypes) |
-| `assets/` | ภาพปุ่มต้นแบบ ได้แก่ Vortex (ปกติ / focus / hover) และปุ่ม Slow download |
-| `tests/` | เทสต์การหาปุ่มบนภาพหน้าจอจริง และลำดับการทำงานของ scanner (ใช้หน้าจอปลอม) |
+| `main.py` | CLI, logging setup, starts the scan |
+| `scanner.py` | The Vortex → website → Vortex loop, retries, the duplicate-tab guard |
+| `detector.py` | `Detector.find(img, "vortex" \| "website" \| "starting", region)`: SIFT + template matching |
+| `desktop.py` | Screenshots, finding windows, clicking, scrolling, arranging windows, keep-awake (Win32 via ctypes) |
+| `assets/` | Reference images: the Vortex button (normal / focused / hover), the Slow download button, and the "Your download is starting" text |
+| `tests/` | Detection on real screenshots, and the scanner's state machine run against a fake screen |
 
-`Scanner` รับหน้าจอ (`Screen`) กับตัวหาปุ่ม (`Finder`) เข้ามาจากภายนอก เทสต์จึงใส่ของปลอมแทนได้โดยไม่ต้องมีจอหรือ Vortex จริง
+`Scanner` takes the screen (`Screen`) and the button finder (`Finder`) as arguments, so tests can pass in fakes without a real display or Vortex.
 
-## เทสต์
+## Tests
 
 ```powershell
 .venv\Scripts\python -m pytest
 ```
 
-## แก้ปัญหา
+## Troubleshooting
 
-| อาการ | ลองทำ |
+| Symptom | Try |
 |---|---|
-| `Searching for Vortex download button...` ค้างตลอด | ดูว่าหน้าต่าง *Download mod* ขึ้นอยู่และไม่ถูกบัง ถ้า Vortex เปลี่ยนหน้าตาปุ่ม ให้แคปภาพปุ่มใหม่มาแทนไฟล์ใน `assets/` |
-| หาปุ่มเว็บไม่เจอครบ 5 ครั้ง | หน้า mod อาจมีป๊อปอัปมาบัง (เช่น Requirements) ให้ปิดเอง หรือส่งภาพหน้าจอมาเพื่อเพิ่มการรองรับ |
-| คลิกผิดตำแหน่งบนจอที่ตั้งสเกล (DPI) ต่างกัน | ตั้ง Display scale ของทุกจอให้เท่ากัน |
-| `Could not move cursor` | จอล็อกอยู่หรือมีหน้าต่าง UAC ขึ้นมา เมื่อปลดล็อกแล้วโปรแกรมจะทำต่อเอง |
+| Stuck on `Searching for Vortex download button...` | Check that the *Download mod* dialog is open and not covered. If Vortex changed how the button looks, capture the new button and replace the image in `assets/`. |
+| Website button not found after 5 tries | A popup (e.g. Requirements) may be covering the page. Close it, or capture a screenshot so support for it can be added. |
+| Clicks land in the wrong place on monitors with different scaling | Set every monitor to the same Display scale. |
+| `Could not move cursor` | The screen is locked or a UAC prompt is open. VortexDL carries on once it is unlocked. |
