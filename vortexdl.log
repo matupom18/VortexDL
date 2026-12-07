@@ -1,0 +1,28 @@
+19:44:12 | INFO    | Launching chrome
+19:44:13 | INFO    | Vortex placed on the left half
+19:44:13 | INFO    | Browser placed on the right half
+19:44:13 | INFO    | Capturing {'left': -1920, 'top': 0, 'width': 3840, 'height': 1080}
+19:44:13 | INFO    | Scanning... (Ctrl+C to stop)
+19:44:13 | INFO    | Keeping display and system awake while scanning
+19:44:15 | INFO    | Searching for Vortex download button...
+19:46:31 | INFO    | Arranging on monitor 2
+19:46:31 | INFO    | Vortex placed on the right (1040 px wide)
+19:46:31 | INFO    | Browser placed on the left (880 px wide)
+19:46:31 | INFO    | Capturing {'left': -1920, 'top': 0, 'width': 3840, 'height': 1080}
+19:46:31 | INFO    | Scanning... (Ctrl+C to stop)
+19:46:31 | INFO    | Keeping display and system awake while scanning
+19:46:33 | INFO    | Searching for Vortex download button...
+19:49:19 | INFO    | Arranging on monitor 2
+19:49:19 | INFO    | Vortex placed on the right (1026 px wide)
+19:49:19 | INFO    | Browser placed on the left (894 px wide)
+19:49:19 | INFO    | Capturing {'left': -1920, 'top': 0, 'width': 3840, 'height': 1080}
+19:49:19 | INFO    | Scanning... (Ctrl+C to stop)
+19:49:19 | INFO    | Keeping display and system awake while scanning
+19:49:20 | INFO    | Searching for Vortex download button...
+19:54:18 | INFO    | Arranging on monitor 2
+19:54:18 | INFO    | Vortex placed on the right (1026 px wide)
+19:54:18 | INFO    | Browser placed on the left (894 px wide)
+19:54:18 | INFO    | Capturing {'left': -1920, 'top': 0, 'width': 3840, 'height': 1080}
+19:54:18 | INFO    | Scanning... (Ctrl+C to stop)
+19:54:18 | INFO    | Keeping display and system awake while scanning
+19:54:19 | INFO    | Searching for Vortex download button...
