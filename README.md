@@ -8,7 +8,7 @@ Without Premium, Vortex makes you start every mod's download by hand, and a coll
 2. Wait for the mod page to open in the browser, scroll down, and click **Slow download**. If the page already says **Your download is starting**, skip the click.
 3. Wait for Vortex to show the next mod, then go back to step 1.
 
-VortexDL is a trimmed-down [NexusAutoDL](../NexusAutoDL), keeping only what `python main.py --vortex --keep-windows` used. It runs on **Windows** only.
+VortexDL runs on **Windows** only.
 
 ## Install
 
@@ -54,7 +54,7 @@ While it runs:
 | `--min-matches` | `8` | Minimum SIFT matches that count as finding the Vortex button |
 | `--ratio` | `0.75` | Lowe ratio test threshold (lower is stricter) |
 | `--verbose` | off | Debug logging |
-| `--vortex`, `--keep-windows` | – | Accepted so the old NexusAutoDL command still works; they change nothing |
+| `--vortex`, `--keep-windows` | – | Always on; accepted and ignored |
 
 ## How it works
 

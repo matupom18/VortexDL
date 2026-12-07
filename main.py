@@ -4,7 +4,7 @@
     python main.py --vortex --keep-windows
 
 Vortex mode with windows left in place is the only mode, so both flags are
-accepted for compatibility with NexusAutoDL and change nothing.
+accepted and change nothing.
 """
 
 from __future__ import annotations
